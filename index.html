@@ -122,6 +122,7 @@ function formato(texto){
     else if(t.startsWith("*")&&t.length>2)el.append(h("em",{},t.slice(1,-1)));
     else el.append(t)}return el};
   for(const b of (texto||"").split(/\n\s*\n/)){const s=b.trim();if(!s)continue;
+    const im=s.match(/^!\[(.*)\]\((https:\/\/\S+)\)$/);if(im){caja.append(h("figure",{},h("img",{className:"foto",src:im[2],alt:im[1]}),h("figcaption",{},im[1])));continue}
     if(s.startsWith("## "))caja.append(linea(h("h3"),s.slice(3)));
     else if(s.startsWith(">"))caja.append(linea(h("blockquote",{className:"pre"}),s.replace(/^> ?/gm,"")));
     else caja.append(linea(h("p"),s))}
@@ -134,7 +135,7 @@ function lista(items,vacio){
     h("div",{className:"meta"},fecha(p.fecha),h("br"),SEC[p.sec]?.[1]||"",foto(p.img)),
     h("div",{},h("h3",{},h("a",{href:(p.borrador?"#escribir-":"#texto-")+p.id},p.titulo||"Sin título")),
       p.obra?h("p",{className:"meta"},p.obra):null,
-      h("p",{},p.resumen||(p.cuerpo||"").replace(/\[\^[^\]]+\]|[*#>]/g,"").slice(0,170).trim()+"…")))))}
+      h("p",{},p.resumen||(p.cuerpo||"").replace(/!\[.*?\]\(.*?\)|\[\^[^\]]+\]|[*#>]/g,"").slice(0,170).trim()+"…")))))}
 
 const porFecha=a=>[...a].sort((x,y)=>y.fecha-x.fecha);
 
@@ -145,7 +146,7 @@ function arte(sec,img){
   let d="";for(let i=1;i<20;i++)d+=FONDO[sec](i);
   const t=h("div",{className:"panel"});t.style.background=COL[sec];
   t.innerHTML=`<svg viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true" fill="none" stroke="#f1eee4"><path d="${d}" opacity=".3"/><circle cx="200" cy="200" r="90" fill="${COL[sec]}" stroke="none"/><path transform="translate(136 136) scale(2)" d="${EMB[sec]}" stroke-linecap="round"/></svg>`;return t}
-const corto=(p,n)=>p.resumen||(p.cuerpo||"").replace(/\[\^[^\]]+\]|[*#>]/g,"").slice(0,n).trim()+"…";
+const corto=(p,n)=>p.resumen||(p.cuerpo||"").replace(/!\[.*?\]\(.*?\)|\[\^[^\]]+\]|[*#>]/g,"").slice(0,n).trim()+"…";
 const flecha=(href,n)=>h("a",{className:"flecha",href,"aria-label":n},"↗");
 function escena(d,invertida){
   return h("section",{className:"escena"+(invertida?" inv":"")},h("div",{className:"texto"},h("div",{className:"meta"},d.sobre),h("h2",{},d.titulo),h("p",{},d.desc),d.enlace?flecha(d.enlace,"Abrir "+d.titulo):null,d.extra),arte(d.sec,d.img))}
@@ -163,8 +164,8 @@ function pieza(p,i,sec){
   const titulo=h("h3",{},v?p.titulo:h("a",{href},p.titulo));
   const dato=h("div",{className:"meta"},v?"Espacio libre":fecha(p.fecha));
   if(sec==="relatos"){const l=h(v?"div":"a",{className:"libro"},p.img?foto(p.img):null,h("h3",{},p.titulo));if(href)l.href=href;if(v)l.classList.add("vacio");return h("div",{},l,dato)}
-  if(sec==="estudios")return h("div",{className:"ficha"+(v?" vacio":"")},h("span",{className:"meta"},v?"—":new Date(p.fecha).getFullYear()),titulo,h("span",{className:"meta"},p.temas||"Sin tema"));
-  if(sec==="divagaciones")return h("div",{className:"nota"+(v?" vacio":"")},dato,titulo,h("p",{},v?p.cuerpo:corto(p,200+(i%3)*120)));
+  if(sec==="estudios")return h("div",{className:"ficha"+(v?" vacio":"")},h("span",{className:"meta"},v?"—":new Date(p.fecha).getFullYear()),h("div",{},titulo,p.img?h("img",{src:p.img,alt:"",style:"display:block;max-width:12rem;max-height:9rem;margin-top:.5rem"}):null),h("span",{className:"meta"},p.temas||"Sin tema"));
+  if(sec==="divagaciones")return h("div",{className:"nota"+(v?" vacio":"")},dato,titulo,foto(p.img),h("p",{},v?p.cuerpo:corto(p,200+(i%3)*120)));
   if(sec==="resenas")return h("div",{className:v?"vacio":""},h("div",{className:"cartel"},arte("resenas",p.img)),titulo,h("div",{className:"meta"},p.obra||dato.textContent));
   return h("div",{className:"fila-ensayo"+(v?" vacio":"")},h("div",{},dato,titulo,h("p",{},v?p.cuerpo:corto(p,240))),arte("ensayos",p.img))}
 function portada(sec){
@@ -178,7 +179,7 @@ function portada(sec){
   pinta();
   const buscar=h("input",{type:"search",value:q,placeholder:"Buscar por título, tema o palabra","aria-label":"Buscar",oninput:e=>{q=e.target.value;pinta()}});
   if(sec){const n=Object.keys(SEC).indexOf(sec);
-    return[escena({sec,img:base[0]?.img,sobre:base.length===1?"1 texto":base.length+" textos",titulo:SEC[sec][0],desc:SEC[sec][2],enlace:base[0]&&"#texto-"+base[0].id},n%2),h("div",{className:"in bloque"},buscar,res)]}
+    return[escena({sec,sobre:base.length===1?"1 texto":base.length+" textos",titulo:SEC[sec][0],desc:SEC[sec][2],enlace:base[0]&&"#texto-"+base[0].id},n%2),h("div",{className:"in bloque"},buscar,res)]}
   return[carrusel([]),h("div",{className:"in bloque"},
     h("blockquote",{className:"cita"},"«"+(site.cita||"Una vida sin examen no merece ser vivida")+"»",h("cite",{},site.cita?site.citaAutor||"":"Sócrates, en la Apología de Platón")),
     h("div",{className:"salas"},...Object.entries(SEC).map(([k,v])=>h("a",{href:"#"+k},svg(EMB[k]),v[0]))),
@@ -201,12 +202,18 @@ function lectura(p){
 
 const campo=(obj,k,nombre,tag="input",extra={})=>[h("label",{htmlFor:"f-"+k},nombre),h(tag,{id:"f-"+k,value:obj[k]||"",oninput:e=>obj[k]=e.target.value,...extra})];
 
+function selector(id,nombre,est,listo){
+  return[h("label",{htmlFor:id},nombre),h("input",{id,type:"file",accept:"image/*",onchange:async e=>{const f=e.target.files[0];if(!f)return;est.textContent="Subiendo imagen, espera…";
+    try{listo((await assets.upload(f)).id)}catch(x){est.textContent="No se pudo subir: "+x.message}e.target.value=""}})]}
 function subir(obj,k,nombre){
-  if(!assets)return[];
-  const est=h("p",{className:"meta",role:"status"},obj[k]?"Hay una imagen elegida.":"");
-  return[h("label",{htmlFor:"f-"+k},nombre),h("input",{id:"f-"+k,type:"file",accept:"image/*",onchange:async e=>{const f=e.target.files[0];if(!f)return;est.textContent="Subiendo imagen…";
-    try{obj[k]=(await assets.upload(f)).id;est.textContent="Imagen añadida. Guarda para conservar el cambio."}catch(x){est.textContent="No se pudo subir: "+(x.message||"inténtalo de nuevo.")}}}),
-    obj[k]?h("button",{onclick:e=>{delete obj[k];e.target.remove();est.textContent="Imagen quitada. Guarda para conservar el cambio."}},"Quitar imagen"):null,est].filter(Boolean)}
+  const est=h("p",{className:"meta",role:"status"}),ver=h("div");
+  const pinta=()=>ver.replaceChildren(...(obj[k]?[h("img",{src:obj[k],alt:"Imagen elegida",style:"max-width:16rem;max-height:12rem;display:block;margin:.8rem 0"}),h("button",{onclick:()=>{delete obj[k];est.textContent="Imagen quitada. Guarda para conservar el cambio.";pinta()}},"Quitar imagen")]:[]));
+  pinta();
+  return[...selector("f-"+k,nombre,est,id=>{obj[k]=id;est.textContent="Imagen subida. Pulsa Publicar o Guardar para que quede en el texto.";pinta()}),est,ver]}
+function insertar(){
+  const est=h("p",{className:"meta",role:"status"});
+  return[...selector("f-dentro","Insertar una imagen dentro del texto (donde esté el cursor)",est,url=>{const t=document.getElementById("f-cuerpo"),i=t.selectionStart;
+    t.value=ed.cuerpo=t.value.slice(0,i).trimEnd()+"\n\n![Pie de imagen]("+url+")\n\n"+t.value.slice(i).trimStart();est.textContent="Imagen insertada. Cambia «Pie de imagen» por tu texto."}),est]}
 
 function escribir(id){
   if(!owner)return[h("h2",{},"Escritorio"),h("p",{},"Solo la persona autora puede escribir aquí.")];
@@ -231,12 +238,13 @@ function escribir(id){
     ...subir(ed,"img","Imagen que acompaña al texto (opcional)"),
     ...campo(ed,"pie","Pie y crédito de la imagen (opcional)"),
     ...campo(ed,"cuerpo","Texto","textarea",{rows:18}),
+    ...insertar(),
     h("p",{className:"meta"},"Separa párrafos con una línea en blanco. *cursiva*, **negrita**, ## apartado, > cita larga, [^nota al pie]."),
     ...campo(ed,"biblio","Bibliografía (opcional)","textarea",{rows:3}),
     h("div",{className:"fila"},
       h("button",{className:"p",onclick:()=>valido()&&hacer(async()=>{await db.collection("posts").doc(ed.id).set(limpio(false));await borr().doc(ed.id).delete();const i=ed.id;ed=null;location.hash="texto-"+i},"Publicado")},publicado?"Guardar cambios":"Publicar"),
       h("button",{onclick:()=>hacer(async()=>{await borr().doc(ed.id).set(limpio(true));if(publicado){await db.collection("posts").doc(ed.id).delete()}},publicado?"Retirado a borradores":"Borrador guardado")},publicado?"Retirar a borradores":"Guardar borrador"),
-      h("button",{onclick:()=>previa.replaceChildren(h("hr"),h("h2",{},ed.titulo||"Sin título"),formato(ed.cuerpo))},"Vista previa"),
+      h("button",{onclick:()=>previa.replaceChildren(h("hr"),h("h2",{},ed.titulo||"Sin título"),...[foto(ed.img),formato(ed.cuerpo)].filter(Boolean))},"Vista previa"),
       h("button",{onclick:()=>{ed=null;if(ruta()==="escribir")pintar(true);else location.hash="escribir"}},"Texto nuevo"),
       guardado?h("button",{onclick:e=>{if(!seguro){seguro=true;e.target.textContent="Confirmar eliminación";return}hacer(async()=>{await db.collection(publicado?"posts":"data/users/"+uid).doc(ed.id).delete();ed=null;location.hash="inicio"},"Eliminado")}},"Eliminar"):null),
     msg,previa]}
@@ -292,10 +300,12 @@ db={
   doc:()=>({set:v=>cambiar(d=>d.site=v)})};
 uid="yo";
 assets={upload:async f=>{
-  if(f.size>3e6)throw new Error("la imagen supera los 3 MB.");
-  const id="img/"+Date.now()+"."+(f.name.split(".").pop()||"jpg").toLowerCase();
-  await gh("contents/"+id,{method:"PUT",body:JSON.stringify({message:"Subir imagen",content:b64(new Uint8Array(await f.arrayBuffer()))})});
-  return{id}}};
+  let foto;try{foto=await createImageBitmap(f)}catch(e){throw new Error("formato no admitido. Usa una imagen JPG o PNG.")}
+  const k=Math.min(1,1600/Math.max(foto.width,foto.height)),c=document.createElement("canvas");c.width=Math.round(foto.width*k);c.height=Math.round(foto.height*k);
+  const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(foto,0,0,c.width,c.height);
+  const blob=await new Promise(ok=>c.toBlob(ok,"image/jpeg",.85)),ruta="img/"+Date.now()+".jpg";
+  await gh("contents/"+ruta,{method:"PUT",body:JSON.stringify({message:"Subir imagen",content:b64(new Uint8Array(await blob.arrayBuffer()))})});
+  return{id:`https://raw.githubusercontent.com/${due}/${repo}/main/${ruta}`}}};
 function acceso(){
   let clave="";const msg=h("p",{className:"meta",role:"status"});
   return[h("h2",{},"Acceso de autor"),h("p",{},`Repositorio: ${due}/${repo}. La clave se guarda solo en este navegador.`),
