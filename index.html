@@ -91,7 +91,7 @@ h3{font-weight:500;line-height:1.2;margin:.5rem 0}h3 a{text-decoration:none}
 @media(max-width:46rem){.escena,.fila-ensayo{grid-template-columns:1fr}.escena.inv .texto{order:0}.ficha{grid-template-columns:1fr;gap:0}}
 .sub{display:block;font-style:italic;font-weight:400;font-size:clamp(1.3rem,3vw,1.7rem);margin-top:.5rem;opacity:.85}
 </style></head><body>
-<header><div class="in"><div class="hero"><div><h1><a href="#inicio">Cuaderno de estudios<span class="sub" lang="de">Oktavhefte</span></a></h1><p id="lema">Filosofía, literatura y, cuando el asunto lo exige, política.</p></div><div id="lamina"></div></div><nav id="nav" aria-label="Secciones"></nav></div></header>
+<header><div class="in"><div class="hero"><div><h1><a href="#inicio">Cuaderno de estudios<span class="sub" lang="de">Oktavhefte</span></a></h1><p id="lema">Filosofía, literatura y política.</p></div><div id="lamina"></div></div><nav id="nav" aria-label="Secciones"></nav></div></header>
 <main id="main"><p class="meta">Abriendo el cuaderno…</p></main>
 <footer><div class="in" id="pie"></div></footer>
 <script>
@@ -260,7 +260,7 @@ function sobre(){
 function pintar(forzar){
   const r=ruta();
   document.title="Cuaderno de estudios, Oktavhefte";
-  if(site.lema)$("lema").textContent=site.lema;
+  if(site.lema)$("lema").textContent=site.lema.replace(", cuando el asunto lo exige,","");
   $("pie").textContent=`© ${new Date().getFullYear()} ${site.autor||"Cuaderno de estudios, Oktavhefte"}`;
   document.body.dataset.r=r;
   $("lamina").replaceChildren(site.portada?h("img",{className:"lamina",src:site.portada,alt:""}):grabado());
@@ -292,7 +292,7 @@ function cambiar(f){const tarea=cola.then(async()=>{
   const{sha,d}=await leerDatos();d.posts??={};f(d);
   await gh("contents/datos.json",{method:"PUT",body:JSON.stringify({message:"Actualizar textos",sha,content:b64(new TextEncoder().encode(JSON.stringify(d)))})});
   cargar(d)});cola=tarea.catch(()=>{});return tarea}
-function cargar(d){posts=Object.entries(d.posts||{}).map(([id,p])=>({...p,id}));site=d.site||{};if(site.lema)$("lema").textContent=site.lema}
+function cargar(d){posts=Object.entries(d.posts||{}).map(([id,p])=>({...p,id}));site=d.site||{};if(site.lema)$("lema").textContent=site.lema.replace(", cuando el asunto lo exige,","")}
 const locales=()=>{try{return JSON.parse(localStorage.getItem("okt-borradores"))||{}}catch(e){return{}}};
 function borrador(f){const b=locales();f(b);localStorage.setItem("okt-borradores",JSON.stringify(b));drafts=Object.entries(b).map(([id,p])=>({...p,id}))}
 db={
